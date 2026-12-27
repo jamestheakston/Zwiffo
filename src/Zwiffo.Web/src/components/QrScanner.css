@@ -1,0 +1,21 @@
+.qr-scanner {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.qr-reader-container {
+  margin: 20px 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.qr-reader-container video {
+  border-radius: 8px;
+}
+
+.error {
+  color: var(--error);
+  margin-top: 10px;
+  font-size: 14px;
+}

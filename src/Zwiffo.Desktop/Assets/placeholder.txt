@@ -1,0 +1,26 @@
+This folder should contain:
+- StoreLogo.png (50x50) - For Windows Store listing
+- Square150x150Logo.png (150x150) - For pinned taskbar and start menu
+- Square44x44Logo.png (44x44) - For taskbar and small icons
+- Wide310x150Logo.png (310x150) - For start menu wide tiles
+- SplashScreen.png (620x300) - For app splash screen
+
+For development and testing:
+- Visual Studio will auto-generate placeholder logos if these are missing
+- The app will build and run with these placeholders
+
+For production:
+- Create clean, modern logos with:
+  * Simple "Z" or "Zwiffo" text or icon
+  * Clean blue/accent color (#0078d4)
+  * Transparent background or white background
+  * Sharp, high-resolution graphics (at least 512x512 for scaling)
+- Use SVG as source and export to PNG at required sizes
+- Ensure contrast is good in both light and dark modes
+
+To create logos:
+1. Use Figma, Adobe Illustrator, or similar tool
+2. Design at 512x512px minimum
+3. Export at each required size
+4. Place in this folder
+5. Clean build the project to include them in the MSIX

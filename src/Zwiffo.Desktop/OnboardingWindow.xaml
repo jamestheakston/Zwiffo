@@ -1,0 +1,93 @@
+<Window
+    x:Class="Zwiffo.Desktop.OnboardingWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Width="800"
+    Height="600">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Padding="30" Background="{ThemeResource LayerFillColorDefaultBrush}">
+            <TextBlock Text="Welcome to Zwiffo" Style="{StaticResource TitleTextBlockStyle}" FontSize="32"/>
+            <TextBlock Text="Local network file transfer" Style="{StaticResource SubtitleTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        </StackPanel>
+
+        <!-- Onboarding Content -->
+        <ScrollViewer Grid.Row="1" Padding="30">
+            <StackPanel x:Name="OnboardingContent" Spacing="30">
+                <!-- Welcome Screen -->
+                <StackPanel x:Name="WelcomeScreen" Spacing="20">
+                    <TextBlock Text="What is Zwiffo?" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="24"/>
+                    <TextBlock Text="Zwiffo lets you transfer files between your PC and phone over your local Wi-Fi network. No cloud, no accounts, no internet required." TextWrapping="Wrap" TextAlignment="Justify"/>
+                    <TextBlock Text="✓ Fast transfers over local network" TextWrapping="Wrap"/>
+                    <TextBlock Text="✓ Secure HTTPS with unique certificates" TextWrapping="Wrap"/>
+                    <TextBlock Text="✓ No app installation needed on your phone" TextWrapping="Wrap"/>
+                    <TextBlock Text="✓ Resumable uploads and downloads" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <!-- How It Works Screen -->
+                <StackPanel x:Name="HowItWorksScreen" Spacing="20" Visibility="Collapsed">
+                    <TextBlock Text="How It Works" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="24"/>
+                    <TextBlock Text="1. Connect your phone to the same Wi-Fi network as this PC" TextWrapping="Wrap"/>
+                    <TextBlock Text="2. Scan the QR code displayed in the app with your phone's camera" TextWrapping="Wrap"/>
+                    <TextBlock Text="3. Trust the security certificate (one-time setup per phone)" TextWrapping="Wrap"/>
+                    <TextBlock Text="4. Start transferring files!" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <!-- Security Screen -->
+                <StackPanel x:Name="SecurityScreen" Spacing="20" Visibility="Collapsed">
+                    <TextBlock Text="Security & Privacy" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="24"/>
+                    <TextBlock Text="Zwiffo generates a unique security certificate on this PC. This ensures:" TextWrapping="Wrap"/>
+                    <TextBlock Text="• All transfers are encrypted with HTTPS" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                    <TextBlock Text="• Your files never leave your local network" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                    <TextBlock Text="• Only devices you approve can connect" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                    <TextBlock Text="• You must approve each new phone before it can transfer files" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                    <Button Content="Learn about Certificate Trust" Click="OnShowCertificateHelp" HorizontalAlignment="Left" Margin="0,10,0,0"/>
+                </StackPanel>
+
+                <!-- Getting Started Screen -->
+                <StackPanel x:Name="GettingStartedScreen" Spacing="20" Visibility="Collapsed">
+                    <TextBlock Text="You're Ready!" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="24"/>
+                    <TextBlock Text="When you click Finish, Zwiffo will:" TextWrapping="Wrap"/>
+                    <TextBlock Text="• Generate a unique security certificate for this PC" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                    <TextBlock Text="• Start the transfer server on port 5001" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                    <TextBlock Text="• Display a QR code for your phone to scan" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                    <TextBlock Text="• Configure Windows Firewall to allow connections" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                    <TextBlock Text="Tip: Keep this app running while transferring files. The server stops when you close the app." TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,20,0,0"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Footer with Navigation -->
+        <Grid Grid.Row="2" Padding="30" Background="{ThemeResource LayerFillColorDefaultBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Progress Indicator -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                <Ellipse Width="12" Height="12" Fill="{ThemeResource AccentFillColorDefaultBrush}" x:Name="Progress1"/>
+                <Ellipse Width="12" Height="12" Fill="{ThemeResource TextFillColorDisabledBrush}" x:Name="Progress2"/>
+                <Ellipse Width="12" Height="12" Fill="{ThemeResource TextFillColorDisabledBrush}" x:Name="Progress3"/>
+                <Ellipse Width="12" Height="12" Fill="{ThemeResource TextFillColorDisabledBrush}" x:Name="Progress4"/>
+            </StackPanel>
+
+            <!-- Navigation Buttons -->
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                <Button x:Name="BackButton" Content="Back" Click="OnBack" IsEnabled="False"/>
+                <Button x:Name="NextButton" Content="Next" Click="OnNext" Style="{StaticResource AccentButtonStyle}"/>
+                <Button x:Name="FinishButton" Content="Finish" Click="OnFinish" Style="{StaticResource AccentButtonStyle}" Visibility="Collapsed"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,383 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Server.Kestrel.Https;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using QRCoder;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Threading.Tasks;
+using Windows.Storage.Pickers;
+using WinRT;
+using Zwiffo.Server.Services;
+using Zwiffo.Server.Controllers;
+using Microsoft.UI.Dispatching;
+using Microsoft.AspNetCore.SignalR.Client;
+
+namespace Zwiffo.Desktop;
+
+public sealed partial class MainWindow : Window
+{
+    private readonly List<SharedFile> _sharedFiles = new();
+    private readonly List<PendingDeviceViewModel> _pendingDevices = new();
+    private readonly List<ConnectedDeviceViewModel> _connectedDevices = new();
+    private string? _pairingToken;
+    private IHost? _webHost;
+    private SessionService? _sessionService;
+    private System.Threading.Timer? _refreshTimer;
+    private HubConnection? _hubConnection;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        _ = InitializeAsync();
+    }
+
+    private async Task InitializeAsync()
+    {
+        // Check if onboarding is needed
+        var localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
+        var onboardingCompleted = localSettings.Values["OnboardingCompleted"] as bool?;
+
+        if (onboardingCompleted != true)
+        {
+            var onboardingWindow = new OnboardingWindow();
+            await onboardingWindow.ShowAsync();
+        }
+
+        // Start the server
+        await StartServerAsync();
+
+        // Generate QR code
+        await GenerateQrCode();
+    }
+
+    private async Task StartServerAsync()
+    {
+        var builder = Host.CreateDefaultBuilder()
+            .ConfigureWebHostDefaults(webBuilder =>
+            {
+                webBuilder.UseKestrel(options =>
+                {
+                    var certService = new CertificateService();
+                    var certificate = certService.GetOrCreateCertificate();
+
+                    options.ListenAnyIP(5001, listenOptions =>
+                    {
+                        listenOptions.UseHttps(httpsOptions =>
+                        {
+                            httpsOptions.ServerCertificate = certificate;
+                            httpsOptions.ClientCertificateMode = ClientCertificateMode.NoCertificate;
+                        });
+                    });
+                })
+                .ConfigureServices(services =>
+                {
+                    services.AddSingleton<CertificateService>();
+                    services.AddSingleton<SessionService>();
+                    services.AddSingleton<FileTransferService>();
+                    services.AddSignalR();
+                    services.AddControllers();
+                })
+                .Configure(app =>
+                {
+                    app.UseHttpsRedirection();
+                    app.UseRouting();
+                    app.UseEndpoints(endpoints =>
+                    {
+                        endpoints.MapHub<TransferHub>("/hub");
+                        endpoints.MapControllers();
+                    });
+                });
+            });
+
+        _webHost = builder.Build();
+        _sessionService = _webHost.Services.GetRequiredService<SessionService>();
+
+        await _webHost.StartAsync();
+
+        // Start refresh timer for device lists
+        _refreshTimer = new System.Threading.Timer(RefreshDeviceLists, null, TimeSpan.Zero, TimeSpan.FromSeconds(2));
+
+        // Connect to SignalR hub to listen for pairing requests
+        await ConnectToSignalRHub();
+    }
+
+    private async Task ConnectToSignalRHub()
+    {
+        _hubConnection = new HubConnectionBuilder()
+            .WithUrl("https://localhost:5001/hub", options =>
+            {
+                options.HttpMessageHandlerFactory = _ => new HttpClientHandler
+                {
+                    ServerCertificateCustomValidationCallback = (_, _, _, _) => true
+                };
+            })
+            .Build();
+
+        _hubConnection.On<dynamic>("PairingRequested", (request) =>
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                // Add to pending devices
+                _pendingDevices.Add(new PendingDeviceViewModel
+                {
+                    Token = request.token.ToString(),
+                    DeviceName = request.deviceName.ToString(),
+                    Time = DateTime.Now.ToString("HH:mm:ss")
+                });
+
+                PendingDevicesList.ItemsSource = null;
+                PendingDevicesList.ItemsSource = _pendingDevices;
+            });
+        });
+
+        await _hubConnection.StartAsync();
+    }
+
+    private void RefreshDeviceLists(object? state)
+    {
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (_sessionService == null) return;
+
+            // Update connected devices
+            var sessions = _sessionService.GetAllSessions().ToList();
+            _connectedDevices.Clear();
+            foreach (var session in sessions)
+            {
+                _connectedDevices.Add(new ConnectedDeviceViewModel
+                {
+                    SessionId = session.SessionId,
+                    DeviceName = session.DeviceName,
+                    ConnectedAt = session.CreatedAt.ToString("HH:mm:ss")
+                });
+            }
+
+            ConnectedDevicesList.ItemsSource = null;
+            ConnectedDevicesList.ItemsSource = _connectedDevices;
+        });
+    }
+
+    private async Task GenerateQrCode()
+    {
+        var localIp = GetLocalIpAddress();
+
+        // Create pairing token through SessionService
+        if (_sessionService != null)
+        {
+            _pairingToken = _sessionService.CreatePairingToken();
+        }
+        else
+        {
+            _pairingToken = Guid.NewGuid().ToString("N").Substring(0, 8);
+        }
+
+        // Create QR code payload: zwiffo://IP:5001/TOKEN
+        var qrPayload = $"zwiffo://{localIp}:5001/{_pairingToken}";
+
+        using var qrGenerator = new QRCodeGenerator();
+        var qrCodeData = qrGenerator.CreateQrCode(qrPayload, QRCodeGenerator.ECCLevel.Q);
+        var qrCode = new PngByteQRCode(qrCodeData);
+        var qrCodeBytes = qrCode.GetGraphic(20);
+
+        // Display QR code
+        var bitmapImage = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage();
+        using var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
+        using var writer = new Windows.Storage.Streams.DataWriter(stream);
+        writer.WriteBytes(qrCodeBytes);
+        await writer.StoreAsync();
+        stream.Seek(0);
+        await bitmapImage.SetSourceAsync(stream);
+
+        QrCodeImage.Source = bitmapImage;
+        AddressText.Text = $"{localIp}:5001";
+    }
+
+    private string GetLocalIpAddress()
+    {
+        // Get the first non-loopback IPv4 address
+        foreach (var networkInterface in NetworkInterface.GetAllNetworkInterfaces())
+        {
+            if (networkInterface.OperationalStatus != OperationalStatus.Up)
+                continue;
+
+            var ipProperties = networkInterface.GetIPProperties();
+            foreach (var ipAddress in ipProperties.UnicastAddresses)
+            {
+                if (ipAddress.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
+                    !IPAddress.IsLoopback(ipAddress.Address))
+                {
+                    return ipAddress.Address.ToString();
+                }
+            }
+        }
+
+        return "127.0.0.1";
+    }
+
+    private void OnDragOver(object sender, DragEventArgs e)
+    {
+        e.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.Copy;
+    }
+
+    private async void OnDrop(object sender, DragEventArgs e)
+    {
+        if (e.DataView.Contains(Windows.ApplicationModel.DataTransfer.StandardDataFormats.StorageItems))
+        {
+            var items = await e.DataView.GetStorageItemsAsync();
+            foreach (var item in items)
+            {
+                if (item is Windows.Storage.StorageFile file)
+                {
+                    AddSharedFile(file.Path, file.Name);
+                }
+            }
+        }
+    }
+
+    private async void OnSelectFiles(object sender, RoutedEventArgs e)
+    {
+        var picker = new FileOpenPicker();
+        picker.ViewMode = PickerViewMode.List;
+        picker.SuggestedStartLocation = PickerLocationId.DocumentsLibrary;
+        picker.FileTypeFilter.Add("*");
+
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        WinRT.Interop.InitializeWithWindow.Initialize(picker, hwnd);
+
+        var files = await picker.PickMultipleFilesAsync();
+        foreach (var file in files)
+        {
+            AddSharedFile(file.Path, file.Name);
+        }
+    }
+
+    private void AddSharedFile(string path, string name)
+    {
+        var file = new SharedFile
+        {
+            FilePath = path,
+            FileName = name
+        };
+        _sharedFiles.Add(file);
+        SharedFilesList.ItemsSource = null;
+        SharedFilesList.ItemsSource = _sharedFiles;
+
+        // Add to FileTransferService for phone to see
+        // We'll need to get the service from the web host
+        if (_webHost != null)
+        {
+            var fileTransferService = _webHost.Services.GetRequiredService<FileTransferService>();
+            fileTransferService.AddSharedFile(path, name);
+        }
+    }
+
+    private void OnRemoveFile(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.DataContext is SharedFile file)
+        {
+            _sharedFiles.Remove(file);
+            SharedFilesList.ItemsSource = null;
+            SharedFilesList.ItemsSource = _sharedFiles;
+
+            // Remove from FileTransferService
+            if (_webHost != null)
+            {
+                var fileTransferService = _webHost.Services.GetRequiredService<FileTransferService>();
+                fileTransferService.RemoveSharedFile(file.FilePath);
+            }
+        }
+    }
+
+    private void OnApproveDevice(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.DataContext is PendingDeviceViewModel device)
+        {
+            if (_sessionService == null) return;
+
+            try
+            {
+                var sessionId = _sessionService.ApprovePairing(device.Token, device.DeviceName);
+
+                // Remove from pending and add to connected
+                _pendingDevices.Remove(device);
+                PendingDevicesList.ItemsSource = null;
+                PendingDevicesList.ItemsSource = _pendingDevices;
+
+                // Refresh connected devices
+                RefreshDeviceLists(null);
+            }
+            catch (Exception ex)
+            {
+                // Show error to user
+                var errorDialog = new ContentDialog
+                {
+                    Title = "Error",
+                    Content = $"Failed to approve device: {ex.Message}",
+                    CloseButtonText = "OK",
+                    XamlRoot = Content.XamlRoot
+                };
+                errorDialog.ShowAsync();
+            }
+        }
+    }
+
+    private void OnDisconnectDevice(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button button && button.DataContext is ConnectedDeviceViewModel device)
+        {
+            if (_sessionService == null) return;
+
+            _sessionService.RemoveSession(device.SessionId);
+
+            // Refresh connected devices
+            RefreshDeviceLists(null);
+        }
+    }
+
+    private void OnShowHelp(object sender, RoutedEventArgs e)
+    {
+        var helpWindow = new CertificateHelpWindow();
+        helpWindow.Activate();
+    }
+
+    protected override void OnClosed(WindowEventArgs args)
+    {
+        _refreshTimer?.Dispose();
+        _hubConnection?.DisposeAsync();
+        _webHost?.Dispose();
+        base.OnClosed(args);
+    }
+}
+
+public class SharedFile
+{
+    public string FilePath { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+}
+
+public class PendingDeviceViewModel
+{
+    public string Token { get; set; } = string.Empty;
+    public string DeviceName { get; set; } = string.Empty;
+    public string Time { get; set; } = string.Empty;
+}
+
+public class ConnectedDeviceViewModel
+{
+    public string SessionId { get; set; } = string.Empty;
+    public string DeviceName { get; set; } = string.Empty;
+    public string ConnectedAt { get; set; } = string.Empty;
+}
+
+public class SharedFile
+{
+    public string FilePath { get; set; } = string.Empty;
+    public string FileName { get; set; } = string.Empty;
+}
+
+
