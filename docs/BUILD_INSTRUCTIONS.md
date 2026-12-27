@@ -73,22 +73,31 @@ dotnet publish --configuration Release --arch x64 --self-contained
 ```
 
 ### Auto-generated Placeholder Logos
-For development, Visual Studio will auto-generate placeholder logos if the Assets folder is empty or missing required files. The app will build and run with these placeholders.
-
-### Creating Custom Logos
-For production, create the following logo files in `src\Zwiffo.Desktop\Assets\`:
+The project now includes production-ready logos generated from the SVG icon:
 - `StoreLogo.png` (50x50)
 - `Square150x150Logo.png` (150x150)
 - `Square44x44Logo.png` (44x44)
 - `Wide310x150Logo.png` (310x150)
 - `SplashScreen.png` (620x300)
 
-**Logo design guidelines:**
-- Use a simple "Z" or "Zwiffo" text/icon
-- Use the accent color (#0078d4 or similar blue)
-- Transparent or white background
-- Design at 512x512px minimum, then export to required sizes
-- Ensure good contrast in both light and dark modes
+**To regenerate icons:**
+```powershell
+cd src\Zwiffo.Desktop\Assets
+npm install sharp
+node generate-icons.js
+```
+
+### Creating Custom Logos
+To use your own logo:
+1. Create an SVG icon with a 256x256 viewBox
+2. Save it as `src\Zwiffo.Desktop\Assets\icon.svg`
+3. Run the icon generation script above
+4. The script will generate all required PNG sizes
+
+**Current icon design:**
+- Purple gradient background (#9333EA to #5B21B6)
+- White flick/transfer arc symbol
+- Rounded squircle shape (modern Windows app style)
 
 ## Installing the MSIX
 

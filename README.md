@@ -2,6 +2,14 @@
 
 A fast, secure file transfer app between Windows PC and phone over the same local network. No cloud, accounts, or internet required.
 
+## 🚀 Quick Start
+
+See [FOR_JAMES.md](FOR_JAMES.md) for quick start instructions when building on Windows.
+
+## 📦 Repository
+
+**GitHub:** https://github.com/jamestheakston/Zwiffo
+
 ## Features
 
 - **Zero Cloud**: All transfers happen over your local network

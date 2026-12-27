@@ -54,6 +54,8 @@ In Visual Studio:
 - Approve the pairing request on your PC
 - Try transferring files!
 
+**Note:** The app icons are already generated and included in the project. No additional setup needed!
+
 ## Troubleshooting
 
 **"Windows SDK not found" error:**
