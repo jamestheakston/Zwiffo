@@ -100,13 +100,14 @@ Zwiffo/
 ## Stages of Development
 
 1. ✅ Server & HTTPS Setup
-2. ⏳ WinUI 3 Windows App
-3. ⏳ Pairing System
-4. ⏳ Phone Web App
-5. ⏳ File Upload (Phone → PC)
-6. ⏳ File Download (PC → Phone)
-7. ⏳ Live Progress & SignalR
-8. ⏳ MSIX Packaging
+2. ✅  WinUI 3 Windows App
+3. ✅  Pairing System
+4. ✅  Phone Web App
+5. ✅  File Upload (Phone → PC)
+6. ✅  File Download (PC → Phone)
+7. ✅  Live Progress & SignalR
+8. ✅  MSIX Packaging
+9. ⏳ Microsoft Store Publishing
 
 ## License
 
