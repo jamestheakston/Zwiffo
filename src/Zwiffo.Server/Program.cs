@@ -33,43 +33,16 @@ var app = builder.Build();
 // Configure middleware
 app.UseHttpsRedirection();
 
-// Serve static files from the React build output
-var webAppPath = Path.Combine(AppContext.BaseDirectory, "wwwroot");
-if (!Directory.Exists(webAppPath))
-{
-    // Fallback to development path
-    webAppPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "Zwiffo.Web", "dist");
-}
-
-if (Directory.Exists(webAppPath))
-{
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(webAppPath),
-        RequestPath = ""
-    });
-
-    // SPA fallback - serve index.html for all non-API routes
-    app.Use(async (context, next) =>
-    {
-        var path = context.Request.Path.Value ?? "";
-        if (!path.StartsWith("/api") && !path.StartsWith("/hub") && !path.StartsWith("/certificate"))
-        {
-            context.Request.Path = "/index.html";
-            await next();
-        }
-        else
-        {
-            await next();
-        }
-    });
-}
+app.UseStaticFiles();
 
 app.UseRouting();
 app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<TransferHub>("/hub");
+
+// SPA fallback - serve index.html for all non-API routes
+app.MapFallbackToFile("index.html");
 
 // Certificate download endpoint (for phone setup)
 app.MapGet("/certificate", async context =>
