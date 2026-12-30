@@ -10,36 +10,60 @@
     <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <Grid Padding="24,20,24,20" Background="{ThemeResource LayerFillColorDefaultBrush}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0" Spacing="4">
-                <TextBlock Text="Zwiffo" Style="{StaticResource TitleTextBlockStyle}" FontSize="32"/>
-                <TextBlock Text="Local File Transfer" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                <Button Content="Help" Click="OnShowHelp" Width="100" Height="36"/>
-                <Button x:Name="MoreButton" Content="More" Width="100" Height="36">
-                    <Button.Flyout>
-                        <MenuFlyout>
-                            <MenuFlyoutSubItem Text="Developer Settings">
-                                <ToggleMenuFlyoutItem Text="Open log window on startup" Click="OnAutoOpenLogsToggle"/>
-                                <MenuFlyoutItem Text="Clear local settings &amp; restart" Click="OnClearSettingsAndRestart"/>
-                            </MenuFlyoutSubItem>
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
+        <!-- Header with Ribbon-style tabs -->
+        <Grid Background="{ThemeResource LayerFillColorDefaultBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Title bar -->
+            <Grid Padding="24,16,24,8" Grid.Row="0">
+                <TextBlock Text="Zwiffo" Style="{StaticResource TitleTextBlockStyle}" FontSize="24"/>
+            </Grid>
+
+            <!-- Ribbon tabs -->
+            <StackPanel Orientation="Horizontal" Grid.Row="1" Padding="24,0,24,0">
+                <RadioButton x:Name="TabFile" Content="File" GroupName="RibbonTabs" IsChecked="True" Style="{StaticResource SubtitleTextBlockStyle}" Padding="16,8" Click="OnTabFile"/>
+                <RadioButton x:Name="TabView" Content="View" GroupName="RibbonTabs" Style="{StaticResource SubtitleTextBlockStyle}" Padding="16,8" Click="OnTabView"/>
+                <RadioButton x:Name="TabDeveloper" Content="Developer" GroupName="RibbonTabs" Style="{StaticResource SubtitleTextBlockStyle}" Padding="16,8" Click="OnTabDeveloper"/>
+                <RadioButton x:Name="TabHelp" Content="Help" GroupName="RibbonTabs" Style="{StaticResource SubtitleTextBlockStyle}" Padding="16,8" Click="OnTabHelp"/>
             </StackPanel>
         </Grid>
 
+        <!-- Ribbon panels -->
+        <Border Grid.Row="1" Background="{ThemeResource LayerFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="24,12,24,12">
+            <Grid>
+                <!-- File panel -->
+                <StackPanel x:Name="PanelFile" Orientation="Horizontal" Spacing="12">
+                    <Button Content="Exit" Click="OnExit" Width="100" Height="32"/>
+                </StackPanel>
+
+                <!-- View panel -->
+                <StackPanel x:Name="PanelView" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
+                    <Button Content="Open in Desktop" Click="OnOpenWebView" Width="140" Height="32"/>
+                    <Button Content="View Server Logs" Click="OnViewLogs" Width="140" Height="32"/>
+                </StackPanel>
+
+                <!-- Developer panel -->
+                <StackPanel x:Name="PanelDeveloper" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
+                    <CheckBox x:Name="AutoOpenLogsCheckBox" Content="Open log window on startup" VerticalAlignment="Center" Click="OnAutoOpenLogsCheckBox"/>
+                    <Button Content="Clear local settings &amp; restart" Click="OnClearSettingsAndRestart" Width="200" Height="32"/>
+                </StackPanel>
+
+                <!-- Help panel -->
+                <StackPanel x:Name="PanelHelp" Orientation="Horizontal" Spacing="12" Visibility="Collapsed">
+                    <Button Content="Certificate Help" Click="OnShowHelp" Width="140" Height="32"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
         <!-- Main Content -->
-        <ScrollViewer Grid.Row="1" Padding="24">
+        <ScrollViewer Grid.Row="2" Padding="24">
             <Grid ColumnSpacing="20" RowSpacing="20">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="340"/>
@@ -70,8 +94,6 @@
                             </Button>
                         </Grid>
                         <TextBlock x:Name="QrPayloadText" HorizontalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
-                        <Button Content="Open in Desktop" Click="OnOpenWebView" HorizontalAlignment="Center" Width="220" Height="36" Margin="0,0,0,8"/>
-                        <Button Content="View Server Logs" Click="OnViewLogs" HorizontalAlignment="Center" Width="220" Height="36" Margin="0,0,0,8"/>
                         <Button Content="Open Windows Firewall settings" Click="OnOpenFirewallSettings" HorizontalAlignment="Center" Style="{StaticResource AccentButtonStyle}" Width="220" Height="36"/>
                     </StackPanel>
                 </Border>

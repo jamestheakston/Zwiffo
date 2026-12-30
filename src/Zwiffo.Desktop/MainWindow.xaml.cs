@@ -86,6 +86,78 @@ public sealed partial class MainWindow : Window
         process.Start();
     }
 
+    private void OnTabFile(object sender, RoutedEventArgs e)
+    {
+        PanelFile.Visibility = Visibility.Visible;
+        PanelView.Visibility = Visibility.Collapsed;
+        PanelDeveloper.Visibility = Visibility.Collapsed;
+        PanelHelp.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnTabView(object sender, RoutedEventArgs e)
+    {
+        PanelFile.Visibility = Visibility.Collapsed;
+        PanelView.Visibility = Visibility.Visible;
+        PanelDeveloper.Visibility = Visibility.Collapsed;
+        PanelHelp.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnTabDeveloper(object sender, RoutedEventArgs e)
+    {
+        PanelFile.Visibility = Visibility.Collapsed;
+        PanelView.Visibility = Visibility.Collapsed;
+        PanelDeveloper.Visibility = Visibility.Visible;
+        PanelHelp.Visibility = Visibility.Collapsed;
+
+        // Load current setting
+        Windows.Storage.ApplicationData? localSettings = null;
+        try
+        {
+            localSettings = Windows.Storage.ApplicationData.Current;
+        }
+        catch
+        {
+            // ApplicationData not available in unpackaged mode
+        }
+
+        if (localSettings != null)
+        {
+            AutoOpenLogsCheckBox.IsChecked = localSettings.LocalSettings.Values["AutoOpenLogs"] as bool? == true;
+        }
+    }
+
+    private void OnTabHelp(object sender, RoutedEventArgs e)
+    {
+        PanelFile.Visibility = Visibility.Collapsed;
+        PanelView.Visibility = Visibility.Collapsed;
+        PanelDeveloper.Visibility = Visibility.Collapsed;
+        PanelHelp.Visibility = Visibility.Visible;
+    }
+
+    private void OnAutoOpenLogsCheckBox(object sender, RoutedEventArgs e)
+    {
+        Windows.Storage.ApplicationData? localSettings = null;
+        try
+        {
+            localSettings = Windows.Storage.ApplicationData.Current;
+        }
+        catch
+        {
+            // ApplicationData not available in unpackaged mode
+            return;
+        }
+
+        if (localSettings != null)
+        {
+            localSettings.LocalSettings.Values["AutoOpenLogs"] = AutoOpenLogsCheckBox.IsChecked;
+        }
+    }
+
+    private void OnExit(object sender, RoutedEventArgs e)
+    {
+        Application.Current.Exit();
+    }
+
     private void OnOpenWebView(object sender, RoutedEventArgs e)
     {
         var localIp = GetLocalIpAddress();
@@ -101,27 +173,7 @@ public sealed partial class MainWindow : Window
         logWindow.Activate();
     }
 
-    private void OnAutoOpenLogsToggle(object sender, RoutedEventArgs e)
-    {
-        var toggle = sender as Microsoft.UI.Xaml.Controls.ToggleMenuFlyoutItem;
-        if (toggle == null) return;
 
-        Windows.Storage.ApplicationData? localSettings = null;
-        try
-        {
-            localSettings = Windows.Storage.ApplicationData.Current;
-        }
-        catch
-        {
-            // ApplicationData not available in unpackaged mode
-            return;
-        }
-
-        if (localSettings != null)
-        {
-            localSettings.LocalSettings.Values["AutoOpenLogs"] = toggle.IsChecked;
-        }
-    }
 
     private void OnClearSettingsAndRestart(object sender, RoutedEventArgs e)
     {
@@ -226,7 +278,7 @@ public sealed partial class MainWindow : Window
             {
                 AddressText.Text = "Showing onboarding...";
                 var onboardingWindow = new OnboardingWindow();
-                await onboardingWindow.ShowAsync();
+                _ = onboardingWindow.ShowAsync();
             }
 
             AddressText.Text = "Starting server (click Allow on firewall prompt)...";
