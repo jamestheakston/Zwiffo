@@ -43,6 +43,9 @@ public sealed partial class MainWindow : Window
         var localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
         var onboardingCompleted = localSettings.Values["OnboardingCompleted"] as bool?;
 
+        // Uncomment to force onboarding to show for testing
+        // onboardingCompleted = null;
+
         if (onboardingCompleted != true)
         {
             var onboardingWindow = new OnboardingWindow();

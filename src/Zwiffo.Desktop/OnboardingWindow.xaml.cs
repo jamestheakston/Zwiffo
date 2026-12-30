@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using System.Threading.Tasks;
 using Windows.Graphics;
+using WinRT.Interop;
 
 namespace Zwiffo.Desktop;
 
