@@ -171,6 +171,7 @@ public sealed partial class MainWindow : Window
         try
         {
             var localIp = GetLocalIpAddress();
+            AddressText.Text = $"Generating QR for {localIp}:5001...";
 
             // Create pairing token through SessionService
             if (_sessionService != null)
@@ -184,6 +185,7 @@ public sealed partial class MainWindow : Window
 
             // Create QR code payload: zwiffo://IP:5001/TOKEN
             var qrPayload = $"zwiffo://{localIp}:5001/{_pairingToken}";
+            AddressText.Text = qrPayload;
 
             using var qrGenerator = new QRCodeGenerator();
             var qrCodeData = qrGenerator.CreateQrCode(qrPayload, QRCodeGenerator.ECCLevel.Q);
