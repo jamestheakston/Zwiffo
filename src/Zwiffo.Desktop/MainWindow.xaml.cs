@@ -152,9 +152,33 @@ public sealed partial class MainWindow : Window
         {
             AddressText.Text = "Configuring server...";
 
+            // Set custom web root path
+            var webAppPath = System.IO.Path.Combine(AppContext.BaseDirectory, "wwwroot");
+            if (!System.IO.Directory.Exists(webAppPath))
+            {
+                // Fallback to development path
+                webAppPath = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "..", "Zwiffo.Web", "dist");
+            }
+
+            // Build log string
+            var logBuilder = new System.Text.StringBuilder();
+            logBuilder.AppendLine($"Web root path: {webAppPath}");
+            logBuilder.AppendLine($"Directory exists: {System.IO.Directory.Exists(webAppPath)}");
+            if (System.IO.Directory.Exists(webAppPath))
+            {
+                logBuilder.AppendLine($"Files in web root: {string.Join(", ", System.IO.Directory.GetFiles(webAppPath))}");
+                var files = System.IO.Directory.GetFiles(webAppPath);
+                foreach (var file in files)
+                {
+                    logBuilder.AppendLine($"  - {System.IO.Path.GetFileName(file)}");
+                }
+            }
+            Zwiffo.Server.ServerLogs.Logs = logBuilder.ToString();
+
             var builder = Host.CreateDefaultBuilder()
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
+                    webBuilder.UseWebRoot(webAppPath);
                     webBuilder.UseKestrel(options =>
                     {
                         var certService = new CertificateService();
@@ -180,11 +204,14 @@ public sealed partial class MainWindow : Window
                     .Configure(app =>
                     {
                         app.UseHttpsRedirection();
+                        app.UseStaticFiles();
                         app.UseRouting();
+                        app.UseAuthorization();
                         app.UseEndpoints(endpoints =>
                         {
                             endpoints.MapHub<TransferHub>("/hub");
                             endpoints.MapControllers();
+                            endpoints.MapFallbackToFile("index.html");
                         });
                     });
                 });
