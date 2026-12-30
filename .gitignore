@@ -333,3 +333,6 @@ MigrationBackup/
 # Windows certificate store (for self-signed cert during development)
 # Comment this out if you want to commit the cert for testing
 *.pfx
+
+# Vite build output
+src/Zwiffo.Web/dist/
