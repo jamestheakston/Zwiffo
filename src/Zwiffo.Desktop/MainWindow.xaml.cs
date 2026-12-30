@@ -67,15 +67,12 @@ public sealed partial class MainWindow : Window
         process.Start();
     }
 
-    private void OnOpenInBrowser(object sender, RoutedEventArgs e)
+    private void OnOpenWebView(object sender, RoutedEventArgs e)
     {
         var localIp = GetLocalIpAddress();
         var url = $"https://{localIp}:5001";
-        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-        {
-            FileName = url,
-            UseShellExecute = true
-        });
+        var webViewWindow = new WebViewWindow(url);
+        webViewWindow.Activate();
     }
 
     private async Task InitializeAsync()
