@@ -322,7 +322,7 @@ public sealed partial class MainWindow : Window
                     CloseButtonText = "OK",
                     XamlRoot = Content.XamlRoot
                 };
-                errorDialog.ShowAsync();
+                _ = errorDialog.ShowAsync();
             }
         }
     }
