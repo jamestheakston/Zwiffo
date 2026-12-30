@@ -57,7 +57,26 @@ app.MapControllers();
 app.MapHub<TransferHub>("/hub");
 
 // SPA fallback - serve index.html for all non-API routes
-app.MapFallbackToFile("index.html");
+app.MapFallback(async context =>
+{
+    if (Directory.Exists(webAppPath))
+    {
+        var indexPath = Path.Combine(webAppPath, "index.html");
+        if (File.Exists(indexPath))
+        {
+            context.Response.ContentType = "text/html";
+            await context.Response.SendFileAsync(indexPath);
+        }
+        else
+        {
+            context.Response.StatusCode = 404;
+        }
+    }
+    else
+    {
+        context.Response.StatusCode = 404;
+    }
+});
 
 // Certificate download endpoint (for phone setup)
 app.MapGet("/certificate", async context =>
