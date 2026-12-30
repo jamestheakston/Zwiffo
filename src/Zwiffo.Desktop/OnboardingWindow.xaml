@@ -68,6 +68,12 @@
                         <TextBlock Text="• Display a QR code for your phone to scan" TextWrapping="Wrap" LineHeight="22"/>
                         <TextBlock Text="• Configure Windows Firewall to allow connections" TextWrapping="Wrap" LineHeight="22"/>
                     </StackPanel>
+                    <Border Background="{ThemeResource SystemFillColorCautionBackgroundBrush}" Padding="16" CornerRadius="8" Margin="0,16,0,0">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="⚠️ Important: Firewall Permission" FontWeight="SemiBold" Foreground="{ThemeResource SystemFillColorCautionBrush}"/>
+                            <TextBlock Text="Windows will show a security prompt. Click 'Allow' to let Zwiffo accept network connections from your phone." TextWrapping="Wrap" LineHeight="20"/>
+                        </StackPanel>
+                    </Border>
                     <Border Background="{ThemeResource LayerFillColorDefaultBrush}" Padding="16" CornerRadius="8" Margin="0,16,0,0">
                         <TextBlock Text="Tip: Keep this app running while transferring files. The server stops when you close the app." TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}" LineHeight="20"/>
                     </Border>

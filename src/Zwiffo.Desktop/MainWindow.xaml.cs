@@ -59,6 +59,14 @@ public sealed partial class MainWindow : Window
         }, null, 1000, System.Threading.Timeout.Infinite);
     }
 
+    private void OnOpenFirewallSettings(object sender, RoutedEventArgs e)
+    {
+        var process = new System.Diagnostics.Process();
+        process.StartInfo.FileName = "control";
+        process.StartInfo.Arguments = "firewall.cpl";
+        process.Start();
+    }
+
     private async Task InitializeAsync()
     {
         try
@@ -109,7 +117,7 @@ public sealed partial class MainWindow : Window
                 await onboardingWindow.ShowAsync();
             }
 
-            AddressText.Text = "Starting server...";
+            AddressText.Text = "Starting server (click Allow on firewall prompt)...";
             // Start the server
             await StartServerAsync();
 
@@ -125,53 +133,66 @@ public sealed partial class MainWindow : Window
 
     private async Task StartServerAsync()
     {
-        var builder = Host.CreateDefaultBuilder()
-            .ConfigureWebHostDefaults(webBuilder =>
-            {
-                webBuilder.UseKestrel(options =>
-                {
-                    var certService = new CertificateService();
-                    var certificate = certService.GetOrCreateCertificate();
+        try
+        {
+            AddressText.Text = "Configuring server...";
 
-                    options.ListenAnyIP(5001, listenOptions =>
+            var builder = Host.CreateDefaultBuilder()
+                .ConfigureWebHostDefaults(webBuilder =>
+                {
+                    webBuilder.UseKestrel(options =>
                     {
-                        listenOptions.UseHttps(httpsOptions =>
+                        var certService = new CertificateService();
+                        var certificate = certService.GetOrCreateCertificate();
+
+                        options.ListenAnyIP(5001, listenOptions =>
                         {
-                            httpsOptions.ServerCertificate = certificate;
-                            httpsOptions.ClientCertificateMode = ClientCertificateMode.NoCertificate;
+                            listenOptions.UseHttps(httpsOptions =>
+                            {
+                                httpsOptions.ServerCertificate = certificate;
+                                httpsOptions.ClientCertificateMode = ClientCertificateMode.NoCertificate;
+                            });
+                        });
+                    })
+                    .ConfigureServices(services =>
+                    {
+                        services.AddSingleton<CertificateService>();
+                        services.AddSingleton<SessionService>();
+                        services.AddSingleton<FileTransferService>();
+                        services.AddSignalR();
+                        services.AddControllers();
+                    })
+                    .Configure(app =>
+                    {
+                        app.UseHttpsRedirection();
+                        app.UseRouting();
+                        app.UseEndpoints(endpoints =>
+                        {
+                            endpoints.MapHub<TransferHub>("/hub");
+                            endpoints.MapControllers();
                         });
                     });
-                })
-                .ConfigureServices(services =>
-                {
-                    services.AddSingleton<CertificateService>();
-                    services.AddSingleton<SessionService>();
-                    services.AddSingleton<FileTransferService>();
-                    services.AddSignalR();
-                    services.AddControllers();
-                })
-                .Configure(app =>
-                {
-                    app.UseHttpsRedirection();
-                    app.UseRouting();
-                    app.UseEndpoints(endpoints =>
-                    {
-                        endpoints.MapHub<TransferHub>("/hub");
-                        endpoints.MapControllers();
-                    });
                 });
-            });
 
+        AddressText.Text = "Building host...";
         _webHost = builder.Build();
-        _sessionService = _webHost.Services.GetRequiredService<SessionService>();
 
+        AddressText.Text = "Starting server...";
         await _webHost.StartAsync();
+
+        AddressText.Text = "Server started";
+        _sessionService = _webHost.Services.GetRequiredService<SessionService>();
 
         // Start refresh timer for device lists
         _refreshTimer = new System.Threading.Timer(RefreshDeviceLists, null, TimeSpan.Zero, TimeSpan.FromSeconds(2));
 
         // Connect to SignalR hub to listen for pairing requests
         await ConnectToSignalRHub();
+        }
+        catch (Exception ex)
+        {
+            AddressText.Text = $"Server error: {ex.Message}\n{ex.StackTrace}";
+        }
     }
 
     private async Task ConnectToSignalRHub()
