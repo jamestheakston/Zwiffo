@@ -34,29 +34,42 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Closed += OnClosed;
+        AddressText.Text = "MainWindow loaded";
         _ = InitializeAsync();
     }
 
     private async Task InitializeAsync()
     {
-        // Check if onboarding is needed
-        var localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
-        var onboardingCompleted = localSettings.Values["OnboardingCompleted"] as bool?;
-
-        // Uncomment to force onboarding to show for testing
-        // onboardingCompleted = null;
-
-        if (onboardingCompleted != true)
+        try
         {
-            var onboardingWindow = new OnboardingWindow();
-            await onboardingWindow.ShowAsync();
+            AddressText.Text = "Starting initialization...";
+
+            // Check if onboarding is needed
+            var localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
+            var onboardingCompleted = localSettings.Values["OnboardingCompleted"] as bool?;
+
+            // Uncomment to force onboarding to show for testing
+            // onboardingCompleted = null;
+
+            if (onboardingCompleted != true)
+            {
+                AddressText.Text = "Showing onboarding...";
+                var onboardingWindow = new OnboardingWindow();
+                await onboardingWindow.ShowAsync();
+            }
+
+            AddressText.Text = "Starting server...";
+            // Start the server
+            await StartServerAsync();
+
+            AddressText.Text = "Generating QR...";
+            // Generate QR code
+            await GenerateQrCode();
         }
-
-        // Start the server
-        await StartServerAsync();
-
-        // Generate QR code
-        await GenerateQrCode();
+        catch (Exception ex)
+        {
+            AddressText.Text = $"Init error: {ex.Message}";
+        }
     }
 
     private async Task StartServerAsync()
