@@ -4,6 +4,19 @@ using Zwiffo.Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Set custom web root path
+var webAppPath = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+if (!Directory.Exists(webAppPath))
+{
+    // Fallback to development path
+    webAppPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "Zwiffo.Web", "dist");
+}
+
+if (Directory.Exists(webAppPath))
+{
+    builder.WebHost.UseWebRoot(webAppPath);
+}
+
 // Add services
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
@@ -32,24 +45,7 @@ var app = builder.Build();
 
 // Configure middleware
 app.UseHttpsRedirection();
-
-// Configure static files
-var webAppPath = Path.Combine(AppContext.BaseDirectory, "wwwroot");
-if (!Directory.Exists(webAppPath))
-{
-    // Fallback to development path
-    webAppPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "Zwiffo.Web", "dist");
-}
-
-if (Directory.Exists(webAppPath))
-{
-    app.UseStaticFiles(new StaticFileOptions
-    {
-        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(webAppPath),
-        RequestPath = ""
-    });
-}
-
+app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthorization();
 
@@ -57,26 +53,7 @@ app.MapControllers();
 app.MapHub<TransferHub>("/hub");
 
 // SPA fallback - serve index.html for all non-API routes
-app.MapFallback(async context =>
-{
-    if (Directory.Exists(webAppPath))
-    {
-        var indexPath = Path.Combine(webAppPath, "index.html");
-        if (File.Exists(indexPath))
-        {
-            context.Response.ContentType = "text/html";
-            await context.Response.SendFileAsync(indexPath);
-        }
-        else
-        {
-            context.Response.StatusCode = 404;
-        }
-    }
-    else
-    {
-        context.Response.StatusCode = 404;
-    }
-});
+app.MapFallbackToFile("index.html");
 
 // Certificate download endpoint (for phone setup)
 app.MapGet("/certificate", async context =>
