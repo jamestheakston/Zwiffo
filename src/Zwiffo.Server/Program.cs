@@ -33,7 +33,22 @@ var app = builder.Build();
 // Configure middleware
 app.UseHttpsRedirection();
 
-app.UseStaticFiles();
+// Configure static files
+var webAppPath = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+if (!Directory.Exists(webAppPath))
+{
+    // Fallback to development path
+    webAppPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "Zwiffo.Web", "dist");
+}
+
+if (Directory.Exists(webAppPath))
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(webAppPath),
+        RequestPath = ""
+    });
+}
 
 app.UseRouting();
 app.UseAuthorization();
