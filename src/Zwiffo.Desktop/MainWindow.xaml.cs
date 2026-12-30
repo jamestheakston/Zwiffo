@@ -45,15 +45,15 @@ public sealed partial class MainWindow : Window
         Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
 
         // Show checkmark briefly
-        var originalGlyph = CopyIcon.Glyph;
-        CopyIcon.Glyph = "&#xE8E3;"; // Checkmark
+        var originalText = CopyButtonText.Text;
+        CopyButtonText.Text = "✓";
         Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(CopyButton, "Copied!");
 
         var timer = new System.Threading.Timer(_ =>
         {
             DispatcherQueue.TryEnqueue(() =>
             {
-                CopyIcon.Glyph = originalGlyph;
+                CopyButtonText.Text = originalText;
                 Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(CopyButton, "Copy");
             });
         }, null, 1000, System.Threading.Timeout.Infinite);
@@ -268,8 +268,8 @@ public sealed partial class MainWindow : Window
                 _pairingToken = Guid.NewGuid().ToString("N").Substring(0, 8);
             }
 
-            // Create QR code payload: zwiffo://IP:5001/TOKEN
-            var qrPayload = $"zwiffo://{localIp}:5001/{_pairingToken}";
+            // Use HTTPS URL instead of custom protocol (phones can't handle zwiffo://)
+            var qrPayload = $"https://{localIp}:5001/?token={_pairingToken}";
             AddressText.Text = qrPayload;
             QrPayloadText.Text = qrPayload;
 

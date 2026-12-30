@@ -33,7 +33,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
-  <Target Name="BuildWebApp" BeforeTargets="Build" Condition="'$(Configuration)' == 'Release'">
+  <Target Name="BuildWebApp" BeforeTargets="Build">
     <Exec WorkingDirectory="..\Zwiffo.Web" Command="npm install" ContinueOnError="true" />
     <Exec WorkingDirectory="..\Zwiffo.Web" Command="npm run build" ContinueOnError="true" />
     <ItemGroup>
