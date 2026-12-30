@@ -77,7 +77,6 @@ function FileDownloader({ sessionId, serverAddress }: FileDownloaderProps) {
   }
 
   const handleDownload = async (file: SharedFile) => {
-    const downloadId = `${file.name}-${Date.now()}`
     setDownloads(prev => [...prev, {
       fileName: file.name,
       progress: 0,
@@ -86,7 +85,7 @@ function FileDownloader({ sessionId, serverAddress }: FileDownloaderProps) {
     }])
 
     try {
-      await downloadFileWithProgress(file, downloadId)
+      await downloadFileWithProgress(file)
     } catch (err) {
       setDownloads(prev => prev.map(d =>
         d.fileName === file.name
@@ -96,9 +95,9 @@ function FileDownloader({ sessionId, serverAddress }: FileDownloaderProps) {
     }
   }
 
-  const downloadFileWithProgress = async (file: SharedFile, downloadId: string) => {
+  const downloadFileWithProgress = async (file: SharedFile) => {
     const totalChunks = Math.ceil(file.size / CHUNK_SIZE)
-    const chunks: Uint8Array[] = []
+    const chunks: Uint8Array<ArrayBuffer>[] = []
 
     for (let i = 0; i < totalChunks; i++) {
       const start = i * CHUNK_SIZE

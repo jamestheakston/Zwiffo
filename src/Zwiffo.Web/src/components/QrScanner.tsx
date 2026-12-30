@@ -27,7 +27,7 @@ function QrScanner({ onScan, onCancel }: QrScannerProps) {
             onScan(decodedText)
             scanner.stop()
           },
-          (errorMessage) => {
+          () => {
             // Ignore scanning errors (no QR code in frame)
           }
         )
