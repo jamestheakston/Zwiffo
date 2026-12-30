@@ -68,7 +68,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            AddressText.Text = $"Init error: {ex.Message}";
+            AddressText.Text = $"Init error: {ex.Message}\n{ex.StackTrace}";
         }
     }
 
