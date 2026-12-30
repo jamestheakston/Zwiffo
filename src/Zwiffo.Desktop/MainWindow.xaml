@@ -28,10 +28,10 @@
 
             <!-- Ribbon tabs -->
             <StackPanel Orientation="Horizontal" Grid.Row="1" Padding="24,0,24,0">
-                <RadioButton x:Name="TabFile" Content="File" GroupName="RibbonTabs" IsChecked="True" Style="{StaticResource SubtitleTextBlockStyle}" Padding="16,8" Click="OnTabFile"/>
-                <RadioButton x:Name="TabView" Content="View" GroupName="RibbonTabs" Style="{StaticResource SubtitleTextBlockStyle}" Padding="16,8" Click="OnTabView"/>
-                <RadioButton x:Name="TabDeveloper" Content="Developer" GroupName="RibbonTabs" Style="{StaticResource SubtitleTextBlockStyle}" Padding="16,8" Click="OnTabDeveloper"/>
-                <RadioButton x:Name="TabHelp" Content="Help" GroupName="RibbonTabs" Style="{StaticResource SubtitleTextBlockStyle}" Padding="16,8" Click="OnTabHelp"/>
+                <RadioButton x:Name="TabFile" Content="File" GroupName="RibbonTabs" IsChecked="True" Padding="16,8" Click="OnTabFile"/>
+                <RadioButton x:Name="TabView" Content="View" GroupName="RibbonTabs" Padding="16,8" Click="OnTabView"/>
+                <RadioButton x:Name="TabDeveloper" Content="Developer" GroupName="RibbonTabs" Padding="16,8" Click="OnTabDeveloper"/>
+                <RadioButton x:Name="TabHelp" Content="Help" GroupName="RibbonTabs" Padding="16,8" Click="OnTabHelp"/>
             </StackPanel>
         </Grid>
 
