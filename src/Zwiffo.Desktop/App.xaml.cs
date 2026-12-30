@@ -15,6 +15,6 @@ public partial class App : Application
         _window.Activate();
     }
 
-    private Window? _window;
+    private static Window? _window;
     public static Window? MainWindow => _window;
 }

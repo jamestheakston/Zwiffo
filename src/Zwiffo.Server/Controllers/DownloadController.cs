@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Zwiffo.Server.Services;
 
 namespace Zwiffo.Server.Controllers;

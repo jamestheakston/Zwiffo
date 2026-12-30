@@ -1,7 +1,9 @@
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using System.Threading.Tasks;
+using Windows.Graphics;
 
 namespace Zwiffo.Desktop;
 
@@ -14,6 +16,7 @@ public sealed partial class OnboardingWindow : Window
     public OnboardingWindow()
     {
         InitializeComponent();
+        AppWindow.ResizeClient(new SizeInt32(800, 600));
         UpdateUI();
         Closed += OnClosed;
     }

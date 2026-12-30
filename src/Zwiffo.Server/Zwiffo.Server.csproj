@@ -7,16 +7,12 @@
     <SpaRoot>..\Zwiffo.Web\</SpaRoot>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.SignalR" Version="8.0.0" />
-  </ItemGroup>
-
   <Target Name="DebugEnsureNodeEnv" BeforeTargets="Build" Condition=" '$(Configuration)' == 'Debug' And !Exists('$(SpaRoot)node_modules') ">
     <Exec Command="node --version" ContinueOnError="true">
-      <OutputTaskParameter TaskParameter="ExitCode" PropertyName="NodeExitCode" />
+      <Output TaskParameter="ExitCode" PropertyName="NodeExitCode" />
     </Exec>
     <Exec Command="npm --version" ContinueOnError="true">
-      <OutputTaskParameter TaskParameter="ExitCode" PropertyName="NpmExitCode" />
+      <Output TaskParameter="ExitCode" PropertyName="NpmExitCode" />
     </Exec>
     <Error Condition="'$(NodeExitCode)' != 0" Text="Node.js is required to build the SPA. Please install Node.js from https://nodejs.org/" />
     <Error Condition="'$(NpmExitCode)' != 0" Text="npm is required to build the SPA. Please install npm from https://www.npmjs.com/" />

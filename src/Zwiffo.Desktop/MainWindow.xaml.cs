@@ -33,6 +33,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Closed += OnClosed;
         _ = InitializeAsync();
     }
 
@@ -345,12 +346,11 @@ public sealed partial class MainWindow : Window
         helpWindow.Activate();
     }
 
-    protected override void OnClosed(WindowEventArgs args)
+    private void OnClosed(object sender, WindowEventArgs args)
     {
         _refreshTimer?.Dispose();
         _hubConnection?.DisposeAsync();
         _webHost?.Dispose();
-        base.OnClosed(args);
     }
 }
 
@@ -372,12 +372,6 @@ public class ConnectedDeviceViewModel
     public string SessionId { get; set; } = string.Empty;
     public string DeviceName { get; set; } = string.Empty;
     public string ConnectedAt { get; set; } = string.Empty;
-}
-
-public class SharedFile
-{
-    public string FilePath { get; set; } = string.Empty;
-    public string FileName { get; set; } = string.Empty;
 }
 
 
