@@ -78,8 +78,26 @@ public sealed partial class OnboardingWindow : Window
     private void OnFinish(object sender, RoutedEventArgs e)
     {
         // Mark onboarding as complete
-        var localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
-        localSettings.Values["OnboardingCompleted"] = true;
+        try
+        {
+            var localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
+            localSettings.Values["OnboardingCompleted"] = true;
+        }
+        catch
+        {
+            // ApplicationData not available in unpackaged mode, use file-based storage
+            var onboardingFile = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Zwiffo",
+                "onboarding.txt"
+            );
+            var dir = System.IO.Path.GetDirectoryName(onboardingFile);
+            if (dir != null && !System.IO.Directory.Exists(dir))
+            {
+                System.IO.Directory.CreateDirectory(dir);
+            }
+            System.IO.File.WriteAllText(onboardingFile, "completed");
+        }
 
         _completionSource?.TrySetResult(true);
         Close();

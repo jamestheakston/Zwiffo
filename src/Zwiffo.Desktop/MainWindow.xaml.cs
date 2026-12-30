@@ -43,6 +43,20 @@ public sealed partial class MainWindow : Window
         var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage();
         dataPackage.SetText(AddressText.Text);
         Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
+
+        // Show checkmark briefly
+        var originalGlyph = CopyIcon.Glyph;
+        CopyIcon.Glyph = "&#xE8E3;"; // Checkmark
+        Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(CopyButton, "Copied!");
+
+        var timer = new System.Threading.Timer(_ =>
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                CopyIcon.Glyph = originalGlyph;
+                Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(CopyButton, "Copy");
+            });
+        }, null, 1000, System.Threading.Timeout.Infinite);
     }
 
     private async Task InitializeAsync()
@@ -52,13 +66,43 @@ public sealed partial class MainWindow : Window
             AddressText.Text = "Starting initialization...";
 
             // Check if onboarding is needed
-            var localSettings = Windows.Storage.ApplicationData.Current.LocalSettings;
-            var onboardingCompleted = localSettings.Values["OnboardingCompleted"] as bool?;
+            Windows.Storage.ApplicationData? localSettings = null;
+            try
+            {
+                localSettings = Windows.Storage.ApplicationData.Current;
+            }
+            catch
+            {
+                // ApplicationData not available in unpackaged mode, skip onboarding check
+            }
+
+            bool onboardingCompleted = false;
+            if (localSettings != null)
+            {
+                onboardingCompleted = localSettings.LocalSettings.Values["OnboardingCompleted"] as bool? == true;
+            }
+            else
+            {
+                // Check file-based storage for unpackaged mode
+                var onboardingFile = System.IO.Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "Zwiffo",
+                    "onboarding.txt"
+                );
+                try
+                {
+                    onboardingCompleted = System.IO.File.Exists(onboardingFile);
+                }
+                catch
+                {
+                    onboardingCompleted = false;
+                }
+            }
 
             // Uncomment to force onboarding to show for testing
-            // onboardingCompleted = null;
+            // onboardingCompleted = false;
 
-            if (onboardingCompleted != true)
+            if (!onboardingCompleted)
             {
                 AddressText.Text = "Showing onboarding...";
                 var onboardingWindow = new OnboardingWindow();

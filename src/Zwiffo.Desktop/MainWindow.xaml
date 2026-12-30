@@ -53,8 +53,8 @@
                         </Border>
                         <Grid>
                             <TextBox x:Name="AddressText" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" TextAlignment="Center" FontSize="12" Text="Loading..."/>
-                            <Button Click="OnCopyAddress" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Width="32" Height="32" Padding="0" ToolTipService.ToolTip="Copy">
-                                <FontIcon Glyph="&#xE8C8;" FontSize="16"/>
+                            <Button x:Name="CopyButton" Click="OnCopyAddress" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Width="32" Height="32" Padding="0" ToolTipService.ToolTip="Copy">
+                                <FontIcon x:Name="CopyIcon" Glyph="&#xE8C8;" FontSize="16"/>
                             </Button>
                         </Grid>
                     </StackPanel>
