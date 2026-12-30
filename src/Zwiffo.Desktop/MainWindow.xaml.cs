@@ -75,6 +75,13 @@ public sealed partial class MainWindow : Window
         webViewWindow.Activate();
     }
 
+    private void OnViewLogs(object sender, RoutedEventArgs e)
+    {
+        var logs = Zwiffo.Server.ServerLogs.Logs ?? "No logs available";
+        var logWindow = new LogWindow(logs);
+        logWindow.Activate();
+    }
+
     private async Task InitializeAsync()
     {
         try

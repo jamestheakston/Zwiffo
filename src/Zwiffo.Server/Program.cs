@@ -1,6 +1,7 @@
 using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Server.Kestrel.Https;
 using Zwiffo.Server.Services;
+using Zwiffo.Server;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +12,21 @@ if (!Directory.Exists(webAppPath))
     // Fallback to development path
     webAppPath = Path.Combine(Directory.GetCurrentDirectory(), "..", "Zwiffo.Web", "dist");
 }
+
+// Build log string
+var logBuilder = new System.Text.StringBuilder();
+logBuilder.AppendLine($"Web root path: {webAppPath}");
+logBuilder.AppendLine($"Directory exists: {Directory.Exists(webAppPath)}");
+if (Directory.Exists(webAppPath))
+{
+    logBuilder.AppendLine($"Files in web root: {string.Join(", ", Directory.GetFiles(webAppPath))}");
+    var files = Directory.GetFiles(webAppPath);
+    foreach (var file in files)
+    {
+        logBuilder.AppendLine($"  - {Path.GetFileName(file)}");
+    }
+}
+ServerLogs.Logs = logBuilder.ToString();
 
 if (Directory.Exists(webAppPath))
 {
