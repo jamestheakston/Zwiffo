@@ -58,7 +58,7 @@
                             </Button>
                         </Grid>
                         <TextBlock x:Name="QrPayloadText" HorizontalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
-                        <Button Content="Open Windows Firewall settings" Click="OnOpenFirewallSettings" HorizontalAlignment="Center" Style="{StaticResource AccentButtonStyle}" Width="200" Height="32"/>
+                        <Button Content="Open Windows Firewall settings" Click="OnOpenFirewallSettings" HorizontalAlignment="Center" Style="{StaticResource AccentButtonStyle}" Width="220" Height="36"/>
                     </StackPanel>
                 </Border>
 
