@@ -23,7 +23,19 @@
                 <TextBlock Text="Zwiffo" Style="{StaticResource TitleTextBlockStyle}" FontSize="32"/>
                 <TextBlock Text="Local File Transfer" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             </StackPanel>
-            <Button Grid.Column="1" Content="Help" Click="OnShowHelp" Width="100" Height="36"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button Content="Help" Click="OnShowHelp" Width="100" Height="36"/>
+                <Button x:Name="MoreButton" Content="More" Width="100" Height="36">
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuFlyoutSubItem Text="Developer Settings">
+                                <ToggleMenuFlyoutItem x:Name="AutoOpenLogsToggle" Text="Open log window on startup" Click="OnAutoOpenLogsToggle"/>
+                                <MenuFlyoutItem Text="Clear local settings &amp; restart" Click="OnClearSettingsAndRestart"/>
+                            </MenuFlyoutSubItem>
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
         </Grid>
 
         <!-- Main Content -->

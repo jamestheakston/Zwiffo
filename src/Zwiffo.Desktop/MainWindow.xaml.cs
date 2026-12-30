@@ -35,6 +35,23 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         Closed += OnClosed;
         AddressText.Text = "MainWindow loaded";
+
+        // Load AutoOpenLogs setting
+        Windows.Storage.ApplicationData? localSettings = null;
+        try
+        {
+            localSettings = Windows.Storage.ApplicationData.Current;
+        }
+        catch
+        {
+            // ApplicationData not available in unpackaged mode
+        }
+
+        if (localSettings != null)
+        {
+            AutoOpenLogsToggle.IsChecked = localSettings.LocalSettings.Values["AutoOpenLogs"] as bool? == true;
+        }
+
         _ = InitializeAsync();
     }
 
@@ -75,11 +92,92 @@ public sealed partial class MainWindow : Window
         webViewWindow.Activate();
     }
 
-    private void OnViewLogs(object sender, RoutedEventArgs e)
+    private void OnViewLogs(object? sender, RoutedEventArgs? e)
     {
         var logs = Zwiffo.Server.ServerLogs.Logs ?? "No logs available";
         var logWindow = new LogWindow(logs);
         logWindow.Activate();
+    }
+
+    private void OnAutoOpenLogsToggle(object sender, RoutedEventArgs e)
+    {
+        var toggle = sender as Microsoft.UI.Xaml.Controls.ToggleMenuFlyoutItem;
+        if (toggle == null) return;
+
+        Windows.Storage.ApplicationData? localSettings = null;
+        try
+        {
+            localSettings = Windows.Storage.ApplicationData.Current;
+        }
+        catch
+        {
+            // ApplicationData not available in unpackaged mode
+            return;
+        }
+
+        if (localSettings != null)
+        {
+            localSettings.LocalSettings.Values["AutoOpenLogs"] = toggle.IsChecked;
+        }
+
+        // Also update the XAML element reference for consistency
+        AutoOpenLogsToggle.IsChecked = toggle.IsChecked;
+    }
+
+    private void OnClearSettingsAndRestart(object sender, RoutedEventArgs e)
+    {
+        Windows.Storage.ApplicationData? localSettings = null;
+        try
+        {
+            localSettings = Windows.Storage.ApplicationData.Current;
+        }
+        catch
+        {
+            // ApplicationData not available in unpackaged mode, clear file-based storage
+            var onboardingFile = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Zwiffo",
+                "onboarding.txt"
+            );
+            try
+            {
+                if (System.IO.File.Exists(onboardingFile))
+                {
+                    System.IO.File.Delete(onboardingFile);
+                }
+            }
+            catch { }
+
+            // Restart the app
+            var currentExe = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
+            if (!string.IsNullOrEmpty(currentExe))
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                {
+                    FileName = currentExe,
+                    UseShellExecute = true
+                });
+            }
+            Application.Current.Exit();
+            return;
+        }
+
+        if (localSettings != null)
+        {
+            localSettings.LocalSettings.Values.Clear();
+        }
+
+        // Restart the app
+        var exePath = System.Diagnostics.Process.GetCurrentProcess().MainModule?.FileName;
+        if (!string.IsNullOrEmpty(exePath))
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            {
+                FileName = exePath,
+                UseShellExecute = true
+            });
+        }
+        Application.Current.Exit();
     }
 
     private async Task InitializeAsync()
@@ -139,6 +237,12 @@ public sealed partial class MainWindow : Window
             AddressText.Text = "Generating QR...";
             // Generate QR code
             await GenerateQrCode();
+
+            // Auto-open log window if enabled
+            if (localSettings != null && localSettings.LocalSettings.Values["AutoOpenLogs"] as bool? == true)
+            {
+                OnViewLogs(null, null!);
+            }
         }
         catch (Exception ex)
         {
