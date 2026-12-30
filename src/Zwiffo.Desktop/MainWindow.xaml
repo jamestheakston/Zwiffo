@@ -7,118 +7,139 @@
     xmlns:local="using:Zwiffo.Desktop"
     mc:Ignorable="d">
 
-    <Grid>
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Grid Padding="20" Background="{ThemeResource LayerFillColorDefaultBrush}">
+        <Grid Padding="24,20,24,20" Background="{ThemeResource LayerFillColorDefaultBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0">
-                <TextBlock Text="Zwiffo" Style="{StaticResource TitleTextBlockStyle}" FontSize="28"/>
-                <TextBlock Text="Local File Transfer" Style="{StaticResource SubtitleTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Text="Zwiffo" Style="{StaticResource TitleTextBlockStyle}" FontSize="32"/>
+                <TextBlock Text="Local File Transfer" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
             </StackPanel>
-            <Button Grid.Column="1" Content="Help" Click="OnShowHelp" MinWidth="80" MinHeight="36"/>
+            <Button Grid.Column="1" Content="Help" Click="OnShowHelp" Width="100" Height="36"/>
         </Grid>
 
         <!-- Main Content -->
-        <ScrollViewer Grid.Row="1" Padding="20">
-            <StackPanel Spacing="20">
+        <ScrollViewer Grid.Row="1" Padding="24">
+            <Grid ColumnSpacing="20" RowSpacing="20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="340"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                <!-- QR Code Section -->
-                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        CornerRadius="8"
-                        Padding="20"
-                        Shadow="{ThemeResource ThemeShadow}">
-                    <StackPanel Spacing="15">
-                        <TextBlock Text="Pair Your Phone" Style="{StaticResource SubtitleTextBlockStyle}"/>
-                        <TextBlock Text="Scan this QR code with your phone to connect" TextWrapping="Wrap"/>
-                        <Image x:Name="QrCodeImage" Width="200" Height="200" HorizontalAlignment="Center"/>
-                        <TextBlock x:Name="AddressText" HorizontalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}"/>
+                <!-- Left Column: QR Code -->
+                <Border Grid.Column="0" Grid.Row="0"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="24">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="Pair Your Phone" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="20"/>
+                        <TextBlock Text="Scan this QR code with your phone to connect" TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        <Border Background="White" CornerRadius="8" Padding="16" HorizontalAlignment="Center">
+                            <Image x:Name="QrCodeImage" Width="220" Height="220" Stretch="Uniform"/>
+                        </Border>
+                        <TextBlock x:Name="AddressText" HorizontalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                     </StackPanel>
                 </Border>
 
-                <!-- Pending Devices Section -->
-                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        CornerRadius="8"
-                        Padding="20"
-                        Shadow="{ThemeResource ThemeShadow}">
-                    <StackPanel Spacing="15">
-                        <TextBlock Text="Pending Devices" Style="{StaticResource SubtitleTextBlockStyle}"/>
-                        <ListView x:Name="PendingDevicesList" SelectionMode="None">
-                            <ListView.ItemTemplate>
-                                <DataTemplate x:DataType="local:PendingDeviceViewModel">
-                                    <Grid Padding="10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                            <TextBlock Text="{x:Bind DeviceName}" FontWeight="SemiBold"/>
-                                            <TextBlock Text="{x:Bind Time}" Style="{StaticResource CaptionTextBlockStyle}"/>
-                                        </StackPanel>
-                                        <Button Grid.Column="1" Content="Approve" Click="OnApproveDevice"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
-                    </StackPanel>
-                </Border>
+                <!-- Right Column: Devices -->
+                <StackPanel Grid.Column="1" Grid.Row="0" Spacing="20">
 
-                <!-- Connected Devices Section -->
-                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        CornerRadius="8"
-                        Padding="20"
-                        Shadow="{ThemeResource ThemeShadow}">
-                    <StackPanel Spacing="15">
-                        <TextBlock Text="Connected Devices" Style="{StaticResource SubtitleTextBlockStyle}"/>
-                        <ListView x:Name="ConnectedDevicesList" SelectionMode="None">
-                            <ListView.ItemTemplate>
-                                <DataTemplate x:DataType="local:ConnectedDeviceViewModel">
-                                    <Grid Padding="10">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                            <TextBlock Text="{x:Bind DeviceName}" FontWeight="SemiBold"/>
-                                            <TextBlock Text="Connected" Style="{StaticResource CaptionTextBlockStyle}" Foreground="Green"/>
-                                        </StackPanel>
-                                        <Button Grid.Column="1" Content="Disconnect" Click="OnDisconnectDevice"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ListView.ItemTemplate>
-                        </ListView>
-                    </StackPanel>
-                </Border>
+                    <!-- Pending Devices -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="20">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Pending Devices" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18"/>
+                            <ListView x:Name="PendingDevicesList" SelectionMode="None" MaxHeight="160">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="local:PendingDeviceViewModel">
+                                        <Grid Padding="12" Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4">
+                                                <TextBlock Text="{x:Bind DeviceName}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{x:Bind Time}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="Approve" Click="OnApproveDevice" Width="90" Height="32"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </StackPanel>
+                    </Border>
 
-                <!-- File Drop Zone -->
-                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                        CornerRadius="8"
-                        Padding="20"
-                        Shadow="{ThemeResource ThemeShadow}"
+                    <!-- Connected Devices -->
+                    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="20">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Connected Devices" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18"/>
+                            <ListView x:Name="ConnectedDevicesList" SelectionMode="None" MaxHeight="160">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="local:ConnectedDeviceViewModel">
+                                        <Grid Padding="12" Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="4">
+                                                <TextBlock Text="{x:Bind DeviceName}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="Connected" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource SystemFillColorSuccessBrush}"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1" Content="Disconnect" Click="OnDisconnectDevice" Width="100" Height="32"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+
+                <!-- File Drop Zone - Full Width -->
+                <Border Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="1"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="24"
                         AllowDrop="True"
                         DragOver="OnDragOver"
                         Drop="OnDrop">
-                    <StackPanel Spacing="15">
-                        <TextBlock Text="Share Files" Style="{StaticResource SubtitleTextBlockStyle}"/>
-                        <TextBlock Text="Drag files here to share with your phone" TextWrapping="Wrap"/>
-                        <Button Content="Select Files" Click="OnSelectFiles" HorizontalAlignment="Center"/>
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="Share Files" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="20"/>
+                        <TextBlock Text="Drag files here to share with your phone" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        <Button Content="Select Files" Click="OnSelectFiles" HorizontalAlignment="Center" Width="140" Height="36"/>
                         <ListView x:Name="SharedFilesList" SelectionMode="None" MaxHeight="200">
                             <ListView.ItemTemplate>
                                 <DataTemplate x:DataType="local:SharedFile">
-                                    <Grid Padding="10">
+                                    <Grid Padding="12" Background="{ThemeResource LayerFillColorDefaultBrush}" CornerRadius="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="{x:Bind FileName}" VerticalAlignment="Center"/>
-                                        <Button Grid.Column="1" Content="Remove" Click="OnRemoveFile"/>
+                                        <Button Grid.Column="1" Content="Remove" Click="OnRemoveFile" Width="80" Height="32"/>
                                     </Grid>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
@@ -126,7 +147,7 @@
                     </StackPanel>
                 </Border>
 
-            </StackPanel>
+            </Grid>
         </ScrollViewer>
     </Grid>
 </Window>

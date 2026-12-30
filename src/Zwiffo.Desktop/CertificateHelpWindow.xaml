@@ -6,7 +6,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid>
+    <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -14,99 +14,131 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <StackPanel Grid.Row="0" Padding="20" Background="{ThemeResource LayerFillColorDefaultBrush}">
-            <TextBlock Text="Certificate Trust Setup" Style="{StaticResource TitleTextBlockStyle}" FontSize="24"/>
-            <TextBlock Text="How to trust Zwiffo's security certificate on your phone" Style="{StaticResource SubtitleTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+        <StackPanel Grid.Row="0" Padding="32,24,32,24" Background="{ThemeResource LayerFillColorDefaultBrush}" Spacing="4">
+            <TextBlock Text="Certificate Trust Setup" Style="{StaticResource TitleTextBlockStyle}" FontSize="28"/>
+            <TextBlock Text="How to trust Zwiffo's security certificate on your phone" Style="{StaticResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
         </StackPanel>
 
         <!-- Content -->
-        <ScrollViewer Grid.Row="1" Padding="20">
+        <ScrollViewer Grid.Row="1" Padding="32">
             <StackPanel Spacing="24">
 
                 <!-- What is this -->
-                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="20">
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="24">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="Why do I need to trust a certificate?" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18"/>
-                        <TextBlock Text="Zwiffo generates a unique self-signed security certificate on this PC to encrypt all file transfers. Since this certificate isn't from a public Certificate Authority (like those used for websites), your phone will show a security warning. You need to manually trust it once per phone." TextWrapping="Wrap" TextAlignment="Justify"/>
+                        <TextBlock Text="Why do I need to trust a certificate?" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="20"/>
+                        <TextBlock Text="Zwiffo generates a unique self-signed security certificate on this PC to encrypt all file transfers. Since this certificate isn't from a public Certificate Authority (like those used for websites), your phone will show a security warning. You need to manually trust it once per phone." TextWrapping="Wrap" LineHeight="24"/>
                     </StackPanel>
                 </Border>
 
                 <!-- iPhone Instructions -->
-                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="20">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="📱 iPhone / iPad" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18"/>
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="1. Scan the QR code in Zwiffo with your iPhone camera" TextWrapping="Wrap"/>
-                            <TextBlock Text="2. Safari will show a security warning" TextWrapping="Wrap"/>
-                            <TextBlock Text="3. Tap 'Details' or the warning icon" TextWrapping="Wrap"/>
-                            <TextBlock Text="4. Tap the certificate to view it" TextWrapping="Wrap"/>
-                            <TextBlock Text="5. Tap 'Install Certificate'" TextWrapping="Wrap"/>
-                            <TextBlock Text="6. Enter your iPhone passcode when prompted" TextWrapping="Wrap"/>
-                            <TextBlock Text="7. Choose 'Install' and confirm" TextWrapping="Wrap"/>
-                            <TextBlock Text="8. Go to Settings → General → About → Certificate Trust Settings" TextWrapping="Wrap"/>
-                            <TextBlock Text="9. Find 'Zwiffo' and enable 'Full Trust'" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="24">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="📱 iPhone / iPad" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="20"/>
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="1. Scan the QR code in Zwiffo with your iPhone camera" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="2. Safari will show a security warning" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="3. Tap 'Details' or the warning icon" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="4. Tap the certificate to view it" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="5. Tap 'Install Certificate'" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="6. Enter your iPhone passcode when prompted" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="7. Choose 'Install' and confirm" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="8. Go to Settings → General → About → Certificate Trust Settings" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="9. Find 'Zwiffo' and enable 'Full Trust'" TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{ThemeResource AccentFillColorDefaultBrush}" LineHeight="22"/>
                         </StackPanel>
-                        <TextBlock Text="⚠️ Important: Step 9 is required - without enabling Full Trust, the certificate won't work." TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}"/>
+                        <Border Background="{ThemeResource SystemFillColorCautionBackgroundBrush}" Padding="12" CornerRadius="8">
+                            <TextBlock Text="⚠️ Important: Step 9 is required - without enabling Full Trust, the certificate won't work." TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" LineHeight="20"/>
+                        </Border>
                     </StackPanel>
                 </Border>
 
                 <!-- Android Instructions -->
-                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="20">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="🤖 Android" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18"/>
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="Method 1: Quick Temporary Trust" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                            <TextBlock Text="1. Scan the QR code with your Android camera" TextWrapping="Wrap"/>
-                            <TextBlock Text="2. Chrome will show 'Your connection is not private'" TextWrapping="Wrap"/>
-                            <TextBlock Text="3. Tap 'Advanced'" TextWrapping="Wrap"/>
-                            <TextBlock Text="4. Tap 'Proceed to [IP address] (unsafe)'" TextWrapping="Wrap"/>
-                            <TextBlock Text="⚠️ This works for this session only. You'll need to do it again after restarting Chrome." TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}"/>
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="24">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="🤖 Android" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="20"/>
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Method 1: Quick Temporary Trust" TextWrapping="Wrap" FontWeight="SemiBold" LineHeight="22"/>
+                            <TextBlock Text="1. Scan the QR code with your Android camera" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="2. Chrome will show 'Your connection is not private'" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="3. Tap 'Advanced'" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="4. Tap 'Proceed to [IP address] (unsafe)'" TextWrapping="Wrap" LineHeight="22"/>
                         </StackPanel>
-                        <Border Background="{ThemeResource LayerFillColorDefaultBrush}" Padding="12" CornerRadius="4" Margin="0,8,0,0">
-                            <StackPanel Spacing="8">
-                                <TextBlock Text="Method 2: Permanent Trust (Recommended)" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                                <TextBlock Text="1. Navigate to https://[YOUR-IP]:5001/certificate in Chrome" TextWrapping="Wrap"/>
-                                <TextBlock Text="2. Download the certificate file" TextWrapping="Wrap"/>
-                                <TextBlock Text="3. Go to Settings → Security → Encryption &amp; credentials → Install from storage" TextWrapping="Wrap"/>
-                                <TextBlock Text="4. Select the downloaded certificate" TextWrapping="Wrap"/>
-                                <TextBlock Text="5. Name it 'Zwiffo' and choose 'VPN and apps' or 'Wi-Fi'" TextWrapping="Wrap"/>
-                                <TextBlock Text="6. Confirm the installation" TextWrapping="Wrap"/>
+                        <Border Background="{ThemeResource SystemFillColorCautionBackgroundBrush}" Padding="12" CornerRadius="8">
+                            <TextBlock Text="⚠️ This works for this session only. You'll need to do it again after restarting Chrome." TextWrapping="Wrap" Foreground="{ThemeResource SystemFillColorCautionBrush}" LineHeight="20"/>
+                        </Border>
+                        <Border Background="{ThemeResource LayerFillColorDefaultBrush}" Padding="16" CornerRadius="8" Margin="0,8,0,0">
+                            <StackPanel Spacing="10">
+                                <TextBlock Text="Method 2: Permanent Trust (Recommended)" TextWrapping="Wrap" FontWeight="SemiBold" LineHeight="22"/>
+                                <TextBlock Text="1. Navigate to https://[YOUR-IP]:5001/certificate in Chrome" TextWrapping="Wrap" LineHeight="22"/>
+                                <TextBlock Text="2. Download the certificate file" TextWrapping="Wrap" LineHeight="22"/>
+                                <TextBlock Text="3. Go to Settings → Security → Encryption &amp; credentials → Install from storage" TextWrapping="Wrap" LineHeight="22"/>
+                                <TextBlock Text="4. Select the downloaded certificate" TextWrapping="Wrap" LineHeight="22"/>
+                                <TextBlock Text="5. Name it 'Zwiffo' and choose 'VPN and apps' or 'Wi-Fi'" TextWrapping="Wrap" LineHeight="22"/>
+                                <TextBlock Text="6. Confirm the installation" TextWrapping="Wrap" LineHeight="22"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
                 </Border>
 
                 <!-- Security Notes -->
-                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="20">
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="24">
                     <StackPanel Spacing="12">
-                        <TextBlock Text="🔒 Security Notes" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18"/>
-                        <TextBlock Text="• The certificate is only used for local network communication" TextWrapping="Wrap"/>
-                        <TextBlock Text="• The private key never leaves this PC" TextWrapping="Wrap"/>
-                        <TextBlock Text="• Each PC has a unique certificate" TextWrapping="Wrap"/>
-                        <TextBlock Text="• Certificates are only valid for the local network (no internet exposure)" TextWrapping="Wrap"/>
-                        <TextBlock Text="• The certificate is valid for 10 years" TextWrapping="Wrap"/>
+                        <TextBlock Text="🔒 Security Notes" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="20"/>
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="• The certificate is only used for local network communication" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="• The private key never leaves this PC" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="• Each PC has a unique certificate" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="• Certificates are only valid for the local network (no internet exposure)" TextWrapping="Wrap" LineHeight="22"/>
+                            <TextBlock Text="• The certificate is valid for 10 years" TextWrapping="Wrap" LineHeight="22"/>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 
                 <!-- Troubleshooting -->
-                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" CornerRadius="8" Padding="20">
-                    <StackPanel Spacing="12">
-                        <TextBlock Text="🔧 Troubleshooting" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="18"/>
-                        <StackPanel Spacing="8">
-                            <TextBlock Text="Certificate still not trusted after installation:" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                            <TextBlock Text="• iPhone: Make sure you enabled 'Full Trust' in Certificate Trust Settings" TextWrapping="Wrap" Margin="20,0,0,0"/>
-                            <TextBlock Text="• Android: Try restarting your phone after installing" TextWrapping="Wrap" Margin="20,0,0,0"/>
-                            <TextBlock Text="• Both: Clear browser cache and try again" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="24">
+                    <StackPanel Spacing="16">
+                        <TextBlock Text="🔧 Troubleshooting" Style="{StaticResource SubtitleTextBlockStyle}" FontSize="20"/>
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Certificate still not trusted after installation:" TextWrapping="Wrap" FontWeight="SemiBold" LineHeight="22"/>
+                            <StackPanel Spacing="8" Margin="20,0,0,0">
+                                <TextBlock Text="• iPhone: Make sure you enabled 'Full Trust' in Certificate Trust Settings" TextWrapping="Wrap" LineHeight="22"/>
+                                <TextBlock Text="• Android: Try restarting your phone after installing" TextWrapping="Wrap" LineHeight="22"/>
+                                <TextBlock Text="• Both: Clear browser cache and try again" TextWrapping="Wrap" LineHeight="22"/>
+                            </StackPanel>
                         </StackPanel>
-                        <StackPanel Spacing="8" Margin="0,8,0,0">
-                            <TextBlock Text="Can't install certificate:" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                            <TextBlock Text="• iPhone: Ensure you have a passcode set (required for certificate installation)" TextWrapping="Wrap" Margin="20,0,0,0"/>
-                            <TextBlock Text="• Android: Some Android versions restrict self-signed certificate installation" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Can't install certificate:" TextWrapping="Wrap" FontWeight="SemiBold" LineHeight="22"/>
+                            <StackPanel Spacing="8" Margin="20,0,0,0">
+                                <TextBlock Text="• iPhone: Ensure you have a passcode set (required for certificate installation)" TextWrapping="Wrap" LineHeight="22"/>
+                                <TextBlock Text="• Android: Some Android versions restrict self-signed certificate installation" TextWrapping="Wrap" LineHeight="22"/>
+                            </StackPanel>
                         </StackPanel>
-                        <StackPanel Spacing="8" Margin="0,8,0,0">
-                            <TextBlock Text="Certificate expired:" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                            <TextBlock Text="• Delete %LocalAppData%\\Zwiffo\\certificate.pfx and restart Zwiffo" TextWrapping="Wrap" Margin="20,0,0,0"/>
-                            <TextBlock Text="• Reinstall the new certificate on your phone" TextWrapping="Wrap" Margin="20,0,0,0"/>
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Certificate expired:" TextWrapping="Wrap" FontWeight="SemiBold" LineHeight="22"/>
+                            <StackPanel Spacing="8" Margin="20,0,0,0">
+                                <TextBlock Text="• Delete %LocalAppData%\\Zwiffo\\certificate.pfx and restart Zwiffo" TextWrapping="Wrap" LineHeight="22"/>
+                                <TextBlock Text="• Reinstall the new certificate on your phone" TextWrapping="Wrap" LineHeight="22"/>
+                            </StackPanel>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -115,8 +147,8 @@
         </ScrollViewer>
 
         <!-- Footer -->
-        <Grid Grid.Row="2" Padding="20" Background="{ThemeResource LayerFillColorDefaultBrush}">
-            <Button Content="Close" Click="OnClose" HorizontalAlignment="Right" Style="{StaticResource AccentButtonStyle}"/>
+        <Grid Grid.Row="2" Padding="32,24,32,24" Background="{ThemeResource LayerFillColorDefaultBrush}">
+            <Button Content="Close" Click="OnClose" HorizontalAlignment="Right" Style="{StaticResource AccentButtonStyle}" Width="100" Height="36"/>
         </Grid>
     </Grid>
 </Window>

@@ -165,37 +165,44 @@ public sealed partial class MainWindow : Window
 
     private async Task GenerateQrCode()
     {
-        var localIp = GetLocalIpAddress();
-
-        // Create pairing token through SessionService
-        if (_sessionService != null)
+        try
         {
-            _pairingToken = _sessionService.CreatePairingToken();
+            var localIp = GetLocalIpAddress();
+
+            // Create pairing token through SessionService
+            if (_sessionService != null)
+            {
+                _pairingToken = _sessionService.CreatePairingToken();
+            }
+            else
+            {
+                _pairingToken = Guid.NewGuid().ToString("N").Substring(0, 8);
+            }
+
+            // Create QR code payload: zwiffo://IP:5001/TOKEN
+            var qrPayload = $"zwiffo://{localIp}:5001/{_pairingToken}";
+
+            using var qrGenerator = new QRCodeGenerator();
+            var qrCodeData = qrGenerator.CreateQrCode(qrPayload, QRCodeGenerator.ECCLevel.Q);
+            var qrCode = new PngByteQRCode(qrCodeData);
+            var qrCodeBytes = qrCode.GetGraphic(20);
+
+            // Display QR code
+            var bitmapImage = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage();
+            using var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
+            using var writer = new Windows.Storage.Streams.DataWriter(stream);
+            writer.WriteBytes(qrCodeBytes);
+            await writer.StoreAsync();
+            stream.Seek(0);
+            await bitmapImage.SetSourceAsync(stream);
+
+            QrCodeImage.Source = bitmapImage;
+            AddressText.Text = $"{localIp}:5001";
         }
-        else
+        catch (Exception ex)
         {
-            _pairingToken = Guid.NewGuid().ToString("N").Substring(0, 8);
+            AddressText.Text = $"QR Error: {ex.Message}";
         }
-
-        // Create QR code payload: zwiffo://IP:5001/TOKEN
-        var qrPayload = $"zwiffo://{localIp}:5001/{_pairingToken}";
-
-        using var qrGenerator = new QRCodeGenerator();
-        var qrCodeData = qrGenerator.CreateQrCode(qrPayload, QRCodeGenerator.ECCLevel.Q);
-        var qrCode = new PngByteQRCode(qrCodeData);
-        var qrCodeBytes = qrCode.GetGraphic(20);
-
-        // Display QR code
-        var bitmapImage = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage();
-        using var stream = new Windows.Storage.Streams.InMemoryRandomAccessStream();
-        using var writer = new Windows.Storage.Streams.DataWriter(stream);
-        writer.WriteBytes(qrCodeBytes);
-        await writer.StoreAsync();
-        stream.Seek(0);
-        await bitmapImage.SetSourceAsync(stream);
-
-        QrCodeImage.Source = bitmapImage;
-        AddressText.Text = $"{localIp}:5001";
     }
 
     private string GetLocalIpAddress()
