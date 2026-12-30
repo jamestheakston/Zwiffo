@@ -250,6 +250,7 @@ public sealed partial class MainWindow : Window
             // Create QR code payload: zwiffo://IP:5001/TOKEN
             var qrPayload = $"zwiffo://{localIp}:5001/{_pairingToken}";
             AddressText.Text = qrPayload;
+            QrPayloadText.Text = qrPayload;
 
             using var qrGenerator = new QRCodeGenerator();
             var qrCodeData = qrGenerator.CreateQrCode(qrPayload, QRCodeGenerator.ECCLevel.Q);
@@ -271,6 +272,7 @@ public sealed partial class MainWindow : Window
         catch (Exception ex)
         {
             AddressText.Text = $"QR Error: {ex.Message}\n{ex.StackTrace}";
+            QrPayloadText.Text = $"Error: {ex.Message}";
         }
     }
 

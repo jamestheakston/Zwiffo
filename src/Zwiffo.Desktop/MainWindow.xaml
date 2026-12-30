@@ -57,6 +57,7 @@
                                 <FontIcon x:Name="CopyIcon" Glyph="&#xE8C8;" FontSize="16"/>
                             </Button>
                         </Grid>
+                        <TextBlock x:Name="QrPayloadText" HorizontalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" IsTextSelectionEnabled="True"/>
                     </StackPanel>
                 </Border>
 
