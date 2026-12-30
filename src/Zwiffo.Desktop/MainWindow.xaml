@@ -51,7 +51,12 @@
                         <Border Background="White" CornerRadius="8" Padding="16" HorizontalAlignment="Center">
                             <Image x:Name="QrCodeImage" Width="220" Height="220" Stretch="Uniform"/>
                         </Border>
-                        <TextBlock x:Name="AddressText" HorizontalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        <Grid>
+                            <TextBox x:Name="AddressText" IsReadOnly="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" TextAlignment="Center" FontSize="12" Text="Loading..."/>
+                            <Button Click="OnCopyAddress" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0" Width="32" Height="32" Padding="0" ToolTipService.ToolTip="Copy">
+                                <FontIcon Glyph="&#xE8C8;" FontSize="16"/>
+                            </Button>
+                        </Grid>
                     </StackPanel>
                 </Border>
 

@@ -38,6 +38,13 @@ public sealed partial class MainWindow : Window
         _ = InitializeAsync();
     }
 
+    private void OnCopyAddress(object sender, RoutedEventArgs e)
+    {
+        var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage();
+        dataPackage.SetText(AddressText.Text);
+        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
+    }
+
     private async Task InitializeAsync()
     {
         try
@@ -219,7 +226,7 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            AddressText.Text = $"QR Error: {ex.Message}";
+            AddressText.Text = $"QR Error: {ex.Message}\n{ex.StackTrace}";
         }
     }
 
