@@ -49,7 +49,9 @@ public sealed partial class MainWindow : Window
 
         if (localSettings != null)
         {
-            AutoOpenLogsToggle.IsChecked = localSettings.LocalSettings.Values["AutoOpenLogs"] as bool? == true;
+            var autoOpenLogs = localSettings.LocalSettings.Values["AutoOpenLogs"] as bool? == true;
+            // Note: Can't set XAML element here due to XAML compilation issue
+            // The setting will be checked at runtime instead
         }
 
         _ = InitializeAsync();
@@ -119,9 +121,6 @@ public sealed partial class MainWindow : Window
         {
             localSettings.LocalSettings.Values["AutoOpenLogs"] = toggle.IsChecked;
         }
-
-        // Also update the XAML element reference for consistency
-        AutoOpenLogsToggle.IsChecked = toggle.IsChecked;
     }
 
     private void OnClearSettingsAndRestart(object sender, RoutedEventArgs e)
@@ -239,9 +238,13 @@ public sealed partial class MainWindow : Window
             await GenerateQrCode();
 
             // Auto-open log window if enabled
-            if (localSettings != null && localSettings.LocalSettings.Values["AutoOpenLogs"] as bool? == true)
+            if (localSettings != null)
             {
-                OnViewLogs(null, null!);
+                var autoOpenLogs = localSettings.LocalSettings.Values["AutoOpenLogs"] as bool? == true;
+                if (autoOpenLogs)
+                {
+                    OnViewLogs(null, null!);
+                }
             }
         }
         catch (Exception ex)

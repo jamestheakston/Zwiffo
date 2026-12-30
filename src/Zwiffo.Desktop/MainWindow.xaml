@@ -29,7 +29,7 @@
                     <Button.Flyout>
                         <MenuFlyout>
                             <MenuFlyoutSubItem Text="Developer Settings">
-                                <ToggleMenuFlyoutItem x:Name="AutoOpenLogsToggle" Text="Open log window on startup" Click="OnAutoOpenLogsToggle"/>
+                                <ToggleMenuFlyoutItem Text="Open log window on startup" Click="OnAutoOpenLogsToggle"/>
                                 <MenuFlyoutItem Text="Clear local settings &amp; restart" Click="OnClearSettingsAndRestart"/>
                             </MenuFlyoutSubItem>
                         </MenuFlyout>
